@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-surface-subtle: #f1f5f9;
+  --bg-surface-hover: #f1f5f9;
+  --bg-column: #f1f5f9;
+  --bg-input: #ffffff;
+  --bg-input-subtle: #f8fafc;
+  --bg-accent-soft: #eef2ff;
+  --bg-overlay: rgba(15, 23, 42, 0.4);
+  --border-subtle: #e2e8f0;
+  --border-divider: #f1f5f9;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+  --accent-solid: #4338ca;
+  --accent-solid-hover: #3730a3;
+  --accent-text: #4338ca;
+  --accent-text-strong: #312e81;
+  --accent-border: #c7d2fe;
+  --ring-avatar: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #090d16;
+  --bg-surface: #111827;
+  --bg-surface-elevated: #172033;
+  --bg-surface-subtle: #1c263b;
+  --bg-surface-hover: #222f46;
+  --bg-column: #0e1422;
+  --bg-input: #0b111e;
+  --bg-input-subtle: #0e1525;
+  --bg-accent-soft: rgba(99, 102, 241, 0.18);
+  --bg-overlay: rgba(2, 6, 23, 0.72);
+  --border-subtle: #233046;
+  --border-divider: #1c273b;
+  --border-strong: #334460;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+  --accent-solid: #4f46e5;
+  --accent-solid-hover: #6366f1;
+  --accent-text: #a5b4fc;
+  --accent-text-strong: #e0e7ff;
+  --accent-border: rgba(129, 140, 248, 0.45);
+  --ring-avatar: #111827;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
