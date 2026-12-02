@@ -1,10 +1,23 @@
 # Cadence
 
-A real-time collaborative project and task workspace built with **React**, **TypeScript**, **Express**, **WebSockets**, and **SQLite**. Cadence helps teams plan and track work on shared Kanban boards with live updates, comments, mentions, notifications, and activity visibility.
+> A real-time collaborative project and task workspace built with **React**, **TypeScript**, **Express**, **WebSockets**, and **SQLite**.
 
-**Live Demo:** [cadence-ecru-theta.vercel.app](https://cadence-ecru-theta.vercel.app)  
-**Backend API:** [cadence-production-96c249b4.up.railway.app](https://cadence-production-96c249b4.up.railway.app)  
-**Repository:** [prajin-devx/Cadence](https://github.com/prajin-devx/Cadence)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://cadence-ecru-theta.vercel.app)
+[![Backend](https://img.shields.io/badge/Backend-Railway-0B0D0E?logo=railway&logoColor=white)](https://cadence-production-96c249b4.up.railway.app)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5%2F7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![WebSocket](https://img.shields.io/badge/Realtime-WebSockets-4f46e5)](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API)
+[![License: MIT](https://img.shields.io/badge/License-MIT-4f46e5.svg)](./LICENSE)
+
+Cadence helps teams plan and track work on shared Kanban boards with live updates, comments, mentions, notifications, and activity visibility.
+
+**Live Demo:** [cadence-ecru-theta.vercel.app](https://cadence-ecru-theta.vercel.app) · **Backend API:** [cadence-production-96c249b4.up.railway.app](https://cadence-production-96c249b4.up.railway.app) · **Repo:** [prajin-devx/Cadence](https://github.com/prajin-devx/Cadence)
+
+## Screenshots
+
+| Project Board | Activity / Collaboration |
+|---|---|
+| ![Cadence Board](docs/screenshots/board.jpg) | ![Cadence Activity](docs/screenshots/activity.jpg) |
 
 ## Highlights
 
@@ -45,7 +58,7 @@ Browser (React SPA on Vercel)
 
 ### Backend Process
 
-1. **Authentication** — users sign in/register through REST endpoints; server validates requests and manages session/token-based access.
+1. **Authentication** — users sign in/register through REST endpoints; the server validates requests and manages session/token-based access.
 2. **Project & task APIs** — Express routes handle project creation, membership, task CRUD, comments, and notifications.
 3. **SQLite persistence** — `better-sqlite3` stores users, projects, memberships, tasks, comments, notifications, and activity records.
 4. **Board logic** — task ordering/filtering/validation logic is implemented in typed modules and covered by tests.
@@ -118,6 +131,8 @@ npm start
 │   ├── main.tsx          # Frontend entry point
 │   └── types.ts          # Shared frontend types
 ├── server/               # Server-side modules/helpers
+├── docs/
+│   └── screenshots/      # README screenshots
 ├── server.ts             # Express + WebSocket server entry
 ├── index.html
 ├── vite.config.ts
@@ -147,6 +162,9 @@ npm start
 
 **Shanmuga Prajin R**  
 Internship Project — Task 2 (Cadence)
+
+- GitHub: [@prajin-devx](https://github.com/prajin-devx)
+- Project: [Cadence](https://github.com/prajin-devx/Cadence)
 
 ## License
 
