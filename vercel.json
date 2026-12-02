@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://cadence-production-96c249b4.up.railway.app/api/$1"
+    },
+    {
+      "source": "/ws",
+      "destination": "https://cadence-production-96c249b4.up.railway.app/ws"
+    }
+  ]
+}
