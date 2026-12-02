@@ -63,11 +63,7 @@ export interface Comment {
 }
 
 export type NotificationType =
-  | 'task_assigned'
-  | 'task_comment'
-  | 'task_moved'
-  | 'project_added'
-  | 'mention';
+  'task_assigned' | 'task_comment' | 'task_moved' | 'project_added' | 'mention';
 
 export interface Notification {
   id: string;

@@ -67,15 +67,33 @@ test('reorderTasksInBoard reorders within same column', () => {
       { id: 't3', pos: 0 },
       { id: 't1', pos: 1 },
       { id: 't2', pos: 2 },
-    ]
+    ],
   );
 });
 
 test('filterTasks matches query, assignee, and priority accurately', () => {
   const tasks: Task[] = [
-    makeTask({ id: 't1', code: 'CORE-1', title: 'Audit auth cookies', assigneeId: 'u1', priority: 'urgent' }),
-    makeTask({ id: 't2', code: 'CORE-2', title: 'Polish board spacing', assigneeId: 'u2', priority: 'low' }),
-    makeTask({ id: 't3', code: 'CORE-3', title: 'Write WebSocket tests', assigneeId: null, priority: 'high' }),
+    makeTask({
+      id: 't1',
+      code: 'CORE-1',
+      title: 'Audit auth cookies',
+      assigneeId: 'u1',
+      priority: 'urgent',
+    }),
+    makeTask({
+      id: 't2',
+      code: 'CORE-2',
+      title: 'Polish board spacing',
+      assigneeId: 'u2',
+      priority: 'low',
+    }),
+    makeTask({
+      id: 't3',
+      code: 'CORE-3',
+      title: 'Write WebSocket tests',
+      assigneeId: null,
+      priority: 'high',
+    }),
   ];
 
   assert.equal(filterTasks(tasks, { search: 'CORE-2' }).length, 1);
@@ -94,7 +112,7 @@ test('extractMentionUserIds matches first or full names and excludes author', ()
   const ids = extractMentionUserIds(
     'Hey @Devon and @Maya, can @Priya Nair check the spacing?',
     members,
-    'u1'
+    'u1',
   );
   assert.deepEqual(ids.sort(), ['u2', 'u3']);
 });
@@ -106,7 +124,10 @@ test('formatProjectKey and validation functions handle valid and invalid inputs'
 
   assert.equal(validateProjectInput('A'), 'Project name must be at least 2 characters.');
   assert.equal(validateProjectInput('Web Platform', 'web1'), null);
-  assert.equal(validateProjectInput('Web Platform', 'bad key!'), 'Project key must be 2 to 6 uppercase letters or numbers.');
+  assert.equal(
+    validateProjectInput('Web Platform', 'bad key!'),
+    'Project key must be 2 to 6 uppercase letters or numbers.',
+  );
 
   assert.equal(validateTaskInput('X'), 'Task title must be at least 2 characters.');
   assert.equal(validateTaskInput('Fix WebSocket reconnect', 'in_progress', 'high'), null);
@@ -179,15 +200,15 @@ test('filterActivities filters project activity items by category', () => {
   assert.equal(filterActivities(sample, 'all').length, 4);
   assert.deepEqual(
     filterActivities(sample, 'moves').map((a) => a.id),
-    ['a1']
+    ['a1'],
   );
   assert.deepEqual(
     filterActivities(sample, 'comments').map((a) => a.id),
-    ['a2']
+    ['a2'],
   );
   assert.deepEqual(
     filterActivities(sample, 'created').map((a) => a.id),
-    ['a3', 'a4']
+    ['a3', 'a4'],
   );
 });
 

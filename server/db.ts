@@ -3,7 +3,11 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import Database from 'better-sqlite3';
 import { hashPassword } from './auth';
-import { formatProjectKey, normalizeTaskPriority, reorderTasksInBoard } from '../src/lib/boardLogic';
+import {
+  formatProjectKey,
+  normalizeTaskPriority,
+  reorderTasksInBoard,
+} from '../src/lib/boardLogic';
 import type {
   ActivityType,
   Comment,
@@ -166,7 +170,7 @@ function removeSeededDemoData(): void {
   const tx = db.transaction(() => {
     db.prepare(`DELETE FROM projects WHERE id IN ('prj_core', 'prj_dsgn')`).run();
     db.prepare(
-      `DELETE FROM users WHERE is_demo = 1 OR id IN ('usr_maya', 'usr_devon', 'usr_priya', 'usr_samira')`
+      `DELETE FROM users WHERE is_demo = 1 OR id IN ('usr_maya', 'usr_devon', 'usr_priya', 'usr_samira')`,
     ).run();
   });
   tx();
@@ -180,7 +184,9 @@ function backfillActivitiesIfEmpty(): void {
   };
   if (actCount.count > 0) return;
 
-  const existingProjects = db.prepare('SELECT id, name, owner_id, created_at FROM projects').all() as any[];
+  const existingProjects = db
+    .prepare('SELECT id, name, owner_id, created_at FROM projects')
+    .all() as any[];
   if (existingProjects.length === 0) return;
 
   const insertAct = db.prepare(`
@@ -199,7 +205,7 @@ function backfillActivitiesIfEmpty(): void {
         'project_created',
         `created project ${p.name}`,
         null,
-        p.created_at
+        p.created_at,
       );
     }
 
@@ -215,17 +221,25 @@ function backfillActivitiesIfEmpty(): void {
         t.code,
         'task_created',
         `created ${t.code}: ${t.title}`,
-        t.status === 'todo' ? 'To Do' : t.status === 'in_progress' ? 'In Progress' : t.status === 'in_review' ? 'In Review' : 'Done',
-        t.created_at
+        t.status === 'todo'
+          ? 'To Do'
+          : t.status === 'in_progress'
+            ? 'In Progress'
+            : t.status === 'in_review'
+              ? 'In Review'
+              : 'Done',
+        t.created_at,
       );
     }
 
     const existingComments = db
-      .prepare(`
+      .prepare(
+        `
         SELECT c.id, c.task_id, c.author_id, c.body, c.created_at, t.project_id, t.code
         FROM comments c
         JOIN tasks t ON t.id = c.task_id
-      `)
+      `,
+      )
       .all() as any[];
     for (const c of existingComments) {
       const snippet = c.body.length > 90 ? `${c.body.slice(0, 87)}...` : c.body;
@@ -238,7 +252,7 @@ function backfillActivitiesIfEmpty(): void {
         'comment_added',
         `commented on ${c.code}`,
         snippet,
-        c.created_at
+        c.created_at,
       );
     }
   });
@@ -257,7 +271,9 @@ export function getUserById(userId: string): User | null {
 
 export function getUserAuthByEmail(email: string): { user: User; passwordHash: string } | null {
   const row = db
-    .prepare('SELECT id, name, email, role_title, avatar_url, password_hash, created_at FROM users WHERE lower(email) = lower(?)')
+    .prepare(
+      'SELECT id, name, email, role_title, avatar_url, password_hash, created_at FROM users WHERE lower(email) = lower(?)',
+    )
     .get(email.trim()) as any;
   if (!row) return null;
   return {
@@ -268,7 +284,9 @@ export function getUserAuthByEmail(email: string): { user: User; passwordHash: s
 
 export function listAllUsers(): User[] {
   const rows = db
-    .prepare('SELECT id, name, email, role_title, avatar_url, created_at FROM users ORDER BY name ASC')
+    .prepare(
+      'SELECT id, name, email, role_title, avatar_url, created_at FROM users ORDER BY name ASC',
+    )
     .all();
   return rows.map(mapUserRow);
 }
@@ -282,23 +300,34 @@ export function createUser(input: {
   const id = `usr_${crypto.randomBytes(6).toString('hex')}`;
   const createdAt = new Date().toISOString();
   const passwordHash = hashPassword(input.password);
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO users (id, name, email, role_title, avatar_url, password_hash, is_demo, created_at)
     VALUES (?, ?, ?, ?, NULL, ?, 0, ?)
-  `).run(id, input.name.trim(), input.email.trim().toLowerCase(), input.roleTitle.trim() || 'Team Member', passwordHash, createdAt);
+  `,
+  ).run(
+    id,
+    input.name.trim(),
+    input.email.trim().toLowerCase(),
+    input.roleTitle.trim() || 'Team Member',
+    passwordHash,
+    createdAt,
+  );
 
   return getUserById(id)!;
 }
 
 function getProjectMembers(projectId: string): ProjectMember[] {
   const rows = db
-    .prepare(`
+    .prepare(
+      `
       SELECT pm.user_id, pm.role, pm.joined_at, u.name, u.email, u.role_title, u.avatar_url
       FROM project_members pm
       JOIN users u ON u.id = pm.user_id
       WHERE pm.project_id = ?
       ORDER BY CASE WHEN pm.role = 'owner' THEN 0 ELSE 1 END, u.name ASC
-    `)
+    `,
+    )
     .all(projectId) as any[];
 
   return rows.map((r) => ({
@@ -321,13 +350,15 @@ export function isProjectMember(projectId: string, userId: string): boolean {
 
 export function getProjectById(projectId: string): Project | null {
   const row = db
-    .prepare(`
+    .prepare(
+      `
       SELECT p.*,
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) as task_count,
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'done') as done_count
       FROM projects p
       WHERE p.id = ?
-    `)
+    `,
+    )
     .get(projectId) as any;
   if (!row) return null;
 
@@ -346,7 +377,8 @@ export function getProjectById(projectId: string): Project | null {
 
 export function listProjectsForUser(userId: string): Project[] {
   const rows = db
-    .prepare(`
+    .prepare(
+      `
       SELECT p.*,
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) as task_count,
         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.status = 'done') as done_count
@@ -354,7 +386,8 @@ export function listProjectsForUser(userId: string): Project[] {
       JOIN project_members pm ON pm.project_id = p.id
       WHERE pm.user_id = ?
       ORDER BY p.created_at ASC
-    `)
+    `,
+    )
     .all(userId) as any[];
 
   return rows.map((row) => ({
@@ -379,15 +412,19 @@ export function createProject(input: {
 }): Project {
   const id = `prj_${crypto.randomBytes(6).toString('hex')}`;
   const createdAt = new Date().toISOString();
-  const projectKey = (input.key && input.key.trim() ? input.key.trim() : formatProjectKey(input.name)).toUpperCase();
+  const projectKey = (
+    input.key && input.key.trim() ? input.key.trim() : formatProjectKey(input.name)
+  ).toUpperCase();
 
   const uniqueMemberIds = Array.from(new Set([input.ownerId, ...input.memberIds])).filter(Boolean);
 
   const tx = db.transaction(() => {
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO projects (id, name, key, description, owner_id, created_at)
       VALUES (?, ?, ?, ?, ?, ?)
-    `).run(id, input.name.trim(), projectKey, input.description.trim(), input.ownerId, createdAt);
+    `,
+    ).run(id, input.name.trim(), projectKey, input.description.trim(), input.ownerId, createdAt);
 
     const insertMem = db.prepare(`
       INSERT OR IGNORE INTO project_members (project_id, user_id, role, joined_at)
@@ -411,10 +448,12 @@ export function addProjectMember(projectId: string, userId: string): Project | n
   const projectExists = db.prepare('SELECT 1 FROM projects WHERE id = ?').get(projectId);
   if (!userExists || !projectExists) return null;
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT OR IGNORE INTO project_members (project_id, user_id, role, joined_at)
     VALUES (?, ?, 'member', ?)
-  `).run(projectId, userId, new Date().toISOString());
+  `,
+  ).run(projectId, userId, new Date().toISOString());
 
   return getProjectById(projectId);
 }
@@ -425,8 +464,14 @@ export function removeProjectMember(projectId: string, userId: string): Project 
   if (project.owner_id === userId) {
     throw new Error('Cannot remove the project owner.');
   }
-  db.prepare('DELETE FROM project_members WHERE project_id = ? AND user_id = ?').run(projectId, userId);
-  db.prepare('UPDATE tasks SET assignee_id = NULL WHERE project_id = ? AND assignee_id = ?').run(projectId, userId);
+  db.prepare('DELETE FROM project_members WHERE project_id = ? AND user_id = ?').run(
+    projectId,
+    userId,
+  );
+  db.prepare('UPDATE tasks SET assignee_id = NULL WHERE project_id = ? AND assignee_id = ?').run(
+    projectId,
+    userId,
+  );
   return getProjectById(projectId);
 }
 
@@ -451,23 +496,27 @@ function mapTaskRow(row: any): Task {
 
 export function listTasksForProject(projectId: string): Task[] {
   const rows = db
-    .prepare(`
+    .prepare(
+      `
       SELECT t.*, (SELECT COUNT(*) FROM comments c WHERE c.task_id = t.id) as comment_count
       FROM tasks t
       WHERE t.project_id = ?
       ORDER BY t.position ASC, t.created_at ASC
-    `)
+    `,
+    )
     .all(projectId);
   return rows.map(mapTaskRow);
 }
 
 export function getTaskById(taskId: string): Task | null {
   const row = db
-    .prepare(`
+    .prepare(
+      `
       SELECT t.*, (SELECT COUNT(*) FROM comments c WHERE c.task_id = t.id) as comment_count
       FROM tasks t
       WHERE t.id = ?
-    `)
+    `,
+    )
     .get(taskId);
   return row ? mapTaskRow(row) : null;
 }
@@ -486,7 +535,9 @@ export function createTask(input: {
   const now = new Date().toISOString();
 
   const tx = db.transaction(() => {
-    const project = db.prepare('SELECT key FROM projects WHERE id = ?').get(input.projectId) as { key: string };
+    const project = db.prepare('SELECT key FROM projects WHERE id = ?').get(input.projectId) as {
+      key: string;
+    };
     const existingCodes = db
       .prepare('SELECT code FROM tasks WHERE project_id = ?')
       .all(input.projectId) as { code: string }[];
@@ -500,14 +551,18 @@ export function createTask(input: {
     const code = `${project.key}-${maxNum + 1}`;
 
     const maxPosRow = db
-      .prepare('SELECT COALESCE(MAX(position), -1) as max_pos FROM tasks WHERE project_id = ? AND status = ?')
+      .prepare(
+        'SELECT COALESCE(MAX(position), -1) as max_pos FROM tasks WHERE project_id = ? AND status = ?',
+      )
       .get(input.projectId, input.status) as { max_pos: number };
     const position = maxPosRow.max_pos + 1;
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO tasks (id, project_id, code, title, description, status, priority, position, assignee_id, creator_id, due_date, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+    `,
+    ).run(
       id,
       input.projectId,
       code,
@@ -520,7 +575,7 @@ export function createTask(input: {
       input.creatorId,
       input.dueDate || null,
       now,
-      now
+      now,
     );
   });
 
@@ -537,7 +592,7 @@ export function updateTask(
     priority?: TaskPriority;
     assigneeId?: string | null;
     dueDate?: string | null;
-  }
+  },
 ): Task | null {
   const existing = getTaskById(taskId);
   if (!existing) return null;
@@ -546,21 +601,27 @@ export function updateTask(
 
   const tx = db.transaction(() => {
     const nextTitle = updates.title !== undefined ? updates.title.trim() : existing.title;
-    const nextDesc = updates.description !== undefined ? updates.description.trim() : existing.description;
+    const nextDesc =
+      updates.description !== undefined ? updates.description.trim() : existing.description;
     const nextPriority = updates.priority ?? existing.priority;
-    const nextAssignee = updates.assigneeId !== undefined ? updates.assigneeId : existing.assigneeId;
+    const nextAssignee =
+      updates.assigneeId !== undefined ? updates.assigneeId : existing.assigneeId;
     const nextDue = updates.dueDate !== undefined ? updates.dueDate : existing.dueDate;
 
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE tasks
       SET title = ?, description = ?, priority = ?, assignee_id = ?, due_date = ?, updated_at = ?
       WHERE id = ?
-    `).run(nextTitle, nextDesc, nextPriority, nextAssignee || null, nextDue || null, now, taskId);
+    `,
+    ).run(nextTitle, nextDesc, nextPriority, nextAssignee || null, nextDue || null, now, taskId);
 
     if (updates.status && updates.status !== existing.status) {
       const projectTasks = listTasksForProject(existing.projectId);
       const { patches } = reorderTasksInBoard(projectTasks, taskId, updates.status);
-      const stmt = db.prepare('UPDATE tasks SET status = ?, position = ?, updated_at = ? WHERE id = ?');
+      const stmt = db.prepare(
+        'UPDATE tasks SET status = ?, position = ?, updated_at = ? WHERE id = ?',
+      );
       for (const p of patches) {
         stmt.run(p.status, p.position, now, p.id);
       }
@@ -574,7 +635,7 @@ export function updateTask(
 export function moveTaskTransactional(
   taskId: string,
   targetStatus: TaskStatus,
-  targetIndex?: number
+  targetIndex?: number,
 ): { task: Task; tasks: Task[] } | null {
   const existing = getTaskById(taskId);
   if (!existing) return null;
@@ -584,7 +645,9 @@ export function moveTaskTransactional(
   const tx = db.transaction(() => {
     const projectTasks = listTasksForProject(existing.projectId);
     const { patches } = reorderTasksInBoard(projectTasks, taskId, targetStatus, targetIndex);
-    const stmt = db.prepare('UPDATE tasks SET status = ?, position = ?, updated_at = ? WHERE id = ?');
+    const stmt = db.prepare(
+      'UPDATE tasks SET status = ?, position = ?, updated_at = ? WHERE id = ?',
+    );
     for (const p of patches) {
       stmt.run(p.status, p.position, now, p.id);
     }
@@ -604,14 +667,16 @@ export function deleteTask(taskId: string): boolean {
 
 export function listCommentsForTask(taskId: string): Comment[] {
   const rows = db
-    .prepare(`
+    .prepare(
+      `
       SELECT c.*, t.project_id, u.name as author_name, u.role_title as author_role_title, u.avatar_url as author_avatar_url
       FROM comments c
       JOIN tasks t ON t.id = c.task_id
       JOIN users u ON u.id = c.author_id
       WHERE c.task_id = ?
       ORDER BY c.created_at ASC
-    `)
+    `,
+    )
     .all(taskId) as any[];
 
   return rows.map((r) => ({
@@ -631,21 +696,25 @@ export function createComment(taskId: string, authorId: string, body: string): C
   const id = `cmt_${crypto.randomBytes(6).toString('hex')}`;
   const createdAt = new Date().toISOString();
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO comments (id, task_id, author_id, body, created_at)
     VALUES (?, ?, ?, ?, ?)
-  `).run(id, taskId, authorId, body.trim(), createdAt);
+  `,
+  ).run(id, taskId, authorId, body.trim(), createdAt);
 
   db.prepare('UPDATE tasks SET updated_at = ? WHERE id = ?').run(createdAt, taskId);
 
   const row = db
-    .prepare(`
+    .prepare(
+      `
       SELECT c.*, t.project_id, u.name as author_name, u.role_title as author_role_title, u.avatar_url as author_avatar_url
       FROM comments c
       JOIN tasks t ON t.id = c.task_id
       JOIN users u ON u.id = c.author_id
       WHERE c.id = ?
-    `)
+    `,
+    )
     .get(id) as any;
 
   return {
@@ -663,7 +732,8 @@ export function createComment(taskId: string, authorId: string, body: string): C
 
 function getNotificationById(id: string): Notification | null {
   const r = db
-    .prepare(`
+    .prepare(
+      `
       SELECT n.*, u.name as actor_name, u.avatar_url as actor_avatar_url,
              p.name as project_name, t.code as task_code
       FROM notifications n
@@ -671,7 +741,8 @@ function getNotificationById(id: string): Notification | null {
       LEFT JOIN projects p ON p.id = n.project_id
       LEFT JOIN tasks t ON t.id = n.task_id
       WHERE n.id = ?
-    `)
+    `,
+    )
     .get(id) as any;
 
   if (!r) return null;
@@ -694,7 +765,8 @@ function getNotificationById(id: string): Notification | null {
 
 export function listNotificationsForUser(userId: string): Notification[] {
   const rows = db
-    .prepare(`
+    .prepare(
+      `
       SELECT n.*, u.name as actor_name, u.avatar_url as actor_avatar_url,
              p.name as project_name, t.code as task_code
       FROM notifications n
@@ -704,7 +776,8 @@ export function listNotificationsForUser(userId: string): Notification[] {
       WHERE n.user_id = ?
       ORDER BY n.created_at DESC
       LIMIT 40
-    `)
+    `,
+    )
     .all(userId) as any[];
 
   return rows.map((r) => ({
@@ -735,10 +808,21 @@ export function createNotification(input: {
   const id = `ntf_${crypto.randomBytes(6).toString('hex')}`;
   const createdAt = new Date().toISOString();
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO notifications (id, user_id, actor_id, project_id, task_id, type, message, is_read, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
-  `).run(id, input.userId, input.actorId, input.projectId, input.taskId, input.type, input.message, createdAt);
+  `,
+  ).run(
+    id,
+    input.userId,
+    input.actorId,
+    input.projectId,
+    input.taskId,
+    input.type,
+    input.message,
+    createdAt,
+  );
 
   return getNotificationById(id)!;
 }
@@ -756,12 +840,14 @@ export function markAllNotificationsRead(userId: string): void {
 
 function getProjectActivityById(id: string): ProjectActivity | null {
   const r = db
-    .prepare(`
+    .prepare(
+      `
       SELECT a.*, u.name as actor_name, u.avatar_url as actor_avatar_url
       FROM project_activities a
       LEFT JOIN users u ON u.id = a.actor_id
       WHERE a.id = ?
-    `)
+    `,
+    )
     .get(id) as any;
 
   if (!r) return null;
@@ -792,10 +878,12 @@ export function recordProjectActivity(input: {
   const id = `act_${crypto.randomBytes(6).toString('hex')}`;
   const createdAt = new Date().toISOString();
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO project_activities (id, project_id, actor_id, task_id, task_code, type, summary, detail, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
+  `,
+  ).run(
     id,
     input.projectId,
     input.actorId,
@@ -804,7 +892,7 @@ export function recordProjectActivity(input: {
     input.type,
     input.summary,
     input.detail ?? null,
-    createdAt
+    createdAt,
   );
 
   return getProjectActivityById(id)!;
@@ -812,14 +900,16 @@ export function recordProjectActivity(input: {
 
 export function listProjectActivities(projectId: string, limit = 60): ProjectActivity[] {
   const rows = db
-    .prepare(`
+    .prepare(
+      `
       SELECT a.*, u.name as actor_name, u.avatar_url as actor_avatar_url
       FROM project_activities a
       LEFT JOIN users u ON u.id = a.actor_id
       WHERE a.project_id = ?
       ORDER BY a.created_at DESC
       LIMIT ?
-    `)
+    `,
+    )
     .all(projectId, limit) as any[];
 
   return rows.map((r) => ({

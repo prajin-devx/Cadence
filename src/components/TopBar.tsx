@@ -78,12 +78,18 @@ export function TopBar({
         >
           {connectionState === 'connected' ? (
             <>
-              <Wifi className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <Wifi
+                className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                aria-hidden="true"
+              />
               <span className="text-[var(--text-secondary)]">Live sync</span>
             </>
           ) : (
             <>
-              <WifiOff className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <WifiOff
+                className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"
+                aria-hidden="true"
+              />
               <span className="text-amber-700 dark:text-amber-300">Reconnecting</span>
             </>
           )}
@@ -109,11 +115,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onToggleNotifications}
-          aria-label={
-            unreadCount > 0
-              ? `Notifications (${unreadCount} unread)`
-              : 'Notifications'
-          }
+          aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
           aria-expanded={notificationsOpen}
           className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
             notificationsOpen

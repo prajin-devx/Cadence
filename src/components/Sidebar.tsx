@@ -49,7 +49,9 @@ function ActivityKindIcon({ type }: { type: ActivityType }) {
     case 'comment_added':
       return <MessageSquare className="h-3 w-3 text-[var(--text-muted)]" aria-hidden="true" />;
     case 'task_created':
-      return <PlusCircle className="h-3 w-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />;
+      return (
+        <PlusCircle className="h-3 w-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+      );
     case 'task_deleted':
       return <Trash2 className="h-3 w-3 text-red-600 dark:text-red-400" aria-hidden="true" />;
     case 'member_added':
@@ -85,7 +87,7 @@ export function Sidebar({
 
   const filteredActivities = useMemo(
     () => filterActivities(activities, activityFilter),
-    [activities, activityFilter]
+    [activities, activityFilter],
   );
 
   const sidebarContent = (
@@ -336,11 +338,7 @@ export function Sidebar({
                       const canOpenTask = Boolean(item.taskId && existingTaskIds.has(item.taskId));
                       const content = (
                         <div className="flex items-start gap-2.5">
-                          <Avatar
-                            name={item.actorName}
-                            avatarUrl={item.actorAvatarUrl}
-                            size="xs"
-                          />
+                          <Avatar name={item.actorName} avatarUrl={item.actorAvatarUrl} size="xs" />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs leading-snug text-[var(--text-secondary)]">
                               <span className="font-semibold text-[var(--text-primary)]">

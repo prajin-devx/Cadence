@@ -48,7 +48,7 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 export const api = {
   getSession: () =>
     request<{ authenticated: boolean; user: User | null; token: string | null }>(
-      '/api/auth/session'
+      '/api/auth/session',
     ),
 
   getMe: () => request<{ user: User; token: string }>('/api/auth/me'),
@@ -91,7 +91,7 @@ export const api = {
   removeProjectMember: (projectId: string, memberId: string) =>
     request<{ project: Project }>(
       `/api/projects/${encodeURIComponent(projectId)}/members/${encodeURIComponent(memberId)}`,
-      { method: 'DELETE' }
+      { method: 'DELETE' },
     ),
 
   listTasks: (projectId: string) =>
@@ -99,7 +99,7 @@ export const api = {
 
   listProjectActivity: (projectId: string) =>
     request<{ activities: ProjectActivity[] }>(
-      `/api/projects/${encodeURIComponent(projectId)}/activity`
+      `/api/projects/${encodeURIComponent(projectId)}/activity`,
     ),
 
   createTask: (
@@ -111,7 +111,7 @@ export const api = {
       priority: TaskPriority;
       assigneeId: string | null;
       dueDate: string | null;
-    }
+    },
   ) =>
     request<{ task: Task }>(`/api/projects/${encodeURIComponent(projectId)}/tasks`, {
       method: 'POST',
@@ -127,7 +127,7 @@ export const api = {
       priority: TaskPriority;
       assigneeId: string | null;
       dueDate: string | null;
-    }>
+    }>,
   ) =>
     request<{ task: Task }>(`/api/tasks/${encodeURIComponent(taskId)}`, {
       method: 'PATCH',
@@ -154,7 +154,7 @@ export const api = {
       {
         method: 'POST',
         body: JSON.stringify({ body }),
-      }
+      },
     ),
 
   listNotifications: () => request<{ notifications: Notification[] }>('/api/notifications'),

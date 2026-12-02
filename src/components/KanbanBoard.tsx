@@ -1,17 +1,6 @@
 import { useMemo, useState, type DragEvent } from 'react';
-import {
-  ArrowRight,
-  Calendar,
-  MessageSquare,
-  Plus,
-  Search,
-  X,
-} from 'lucide-react';
-import {
-  BOARD_COLUMNS,
-  filterTasks,
-  formatDueDate,
-} from '../lib/boardLogic';
+import { ArrowRight, Calendar, MessageSquare, Plus, Search, X } from 'lucide-react';
+import { BOARD_COLUMNS, filterTasks, formatDueDate } from '../lib/boardLogic';
 import { Avatar } from './Avatar';
 import { PriorityBadge } from './PriorityBadge';
 import type { Project, Task, TaskPriority, TaskStatus } from '../types';
@@ -53,7 +42,7 @@ export function KanbanBoard({
         assigneeId: assigneeFilter,
         priority: priorityFilter,
       }),
-    [tasks, search, assigneeFilter, priorityFilter]
+    [tasks, search, assigneeFilter, priorityFilter],
   );
 
   const tasksByColumn = useMemo(() => {
@@ -276,7 +265,7 @@ export function KanbanBoard({
                     ) : (
                       colTasks.map((task) => {
                         const assignee = task.assigneeId
-                          ? memberMap.get(task.assigneeId) ?? null
+                          ? (memberMap.get(task.assigneeId) ?? null)
                           : null;
                         const dueInfo = formatDueDate(task.dueDate);
                         const isDragging = draggedTaskId === task.id;

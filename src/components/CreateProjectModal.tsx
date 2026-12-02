@@ -45,7 +45,7 @@ export function CreateProjectModal({
 
   const toggleMember = (uid: string) => {
     setSelectedIds((prev) =>
-      prev.includes(uid) ? prev.filter((id) => id !== uid) : [...prev, uid]
+      prev.includes(uid) ? prev.filter((id) => id !== uid) : [...prev, uid],
     );
   };
 

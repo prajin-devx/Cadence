@@ -7,10 +7,7 @@ interface PriorityBadgeProps {
   className?: string;
 }
 
-const PRIORITY_STYLES: Record<
-  TaskPriority,
-  { badgeClass: string; Icon: typeof AlertCircle }
-> = {
+const PRIORITY_STYLES: Record<TaskPriority, { badgeClass: string; Icon: typeof AlertCircle }> = {
   urgent: {
     badgeClass:
       'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/70',

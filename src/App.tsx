@@ -69,23 +69,17 @@ export default function App() {
 
   const activeProject = useMemo(
     () => projects.find((p) => p.id === activeProjectId) ?? null,
-    [projects, activeProjectId]
+    [projects, activeProjectId],
   );
 
   const selectedTask = useMemo(
     () => tasks.find((t) => t.id === selectedTaskId) ?? null,
-    [tasks, selectedTaskId]
+    [tasks, selectedTaskId],
   );
 
-  const unreadCount = useMemo(
-    () => notifications.filter((n) => !n.isRead).length,
-    [notifications]
-  );
+  const unreadCount = useMemo(() => notifications.filter((n) => !n.isRead).length, [notifications]);
 
-  const existingTaskIds = useMemo(
-    () => new Set(tasks.map((t) => t.id)),
-    [tasks]
-  );
+  const existingTaskIds = useMemo(() => new Set(tasks.map((t) => t.id)), [tasks]);
 
   const loadWorkspaceData = useCallback(async (preferredProjectId?: string) => {
     const [projRes, usersRes, notifRes] = await Promise.all([
@@ -104,7 +98,7 @@ export default function App() {
         : activeProjectIdRef.current &&
             projRes.projects.some((p) => p.id === activeProjectIdRef.current)
           ? activeProjectIdRef.current
-          : projRes.projects[0]?.id ?? null;
+          : (projRes.projects[0]?.id ?? null);
 
     setActiveProjectId(nextProjId);
   }, []);
@@ -250,14 +244,12 @@ export default function App() {
 
       case 'project:created':
         setProjects((prev) =>
-          prev.some((p) => p.id === event.project.id) ? prev : [...prev, event.project]
+          prev.some((p) => p.id === event.project.id) ? prev : [...prev, event.project],
         );
         break;
 
       case 'project:updated':
-        setProjects((prev) =>
-          prev.map((p) => (p.id === event.project.id ? event.project : p))
-        );
+        setProjects((prev) => prev.map((p) => (p.id === event.project.id ? event.project : p)));
         break;
 
       case 'project:removed':
@@ -274,16 +266,14 @@ export default function App() {
       case 'task:created':
         if (event.task.projectId === activeProjectIdRef.current) {
           setTasks((prev) =>
-            prev.some((t) => t.id === event.task.id) ? prev : [...prev, event.task]
+            prev.some((t) => t.id === event.task.id) ? prev : [...prev, event.task],
           );
         }
         break;
 
       case 'task:updated':
         if (event.task.projectId === activeProjectIdRef.current) {
-          setTasks((prev) =>
-            prev.map((t) => (t.id === event.task.id ? event.task : t))
-          );
+          setTasks((prev) => prev.map((t) => (t.id === event.task.id ? event.task : t)));
         }
         break;
 
@@ -306,15 +296,13 @@ export default function App() {
         if (event.comment.projectId === activeProjectIdRef.current) {
           setTasks((prev) =>
             prev.map((t) =>
-              t.id === event.comment.taskId
-                ? { ...t, commentCount: event.taskCommentCount }
-                : t
-            )
+              t.id === event.comment.taskId ? { ...t, commentCount: event.taskCommentCount } : t,
+            ),
           );
         }
         if (selectedTaskIdRef.current === event.comment.taskId) {
           setComments((prev) =>
-            prev.some((c) => c.id === event.comment.id) ? prev : [...prev, event.comment]
+            prev.some((c) => c.id === event.comment.id) ? prev : [...prev, event.comment],
           );
         }
         break;
@@ -322,18 +310,14 @@ export default function App() {
       case 'activity:created':
         if (event.activity.projectId === activeProjectIdRef.current) {
           setActivities((prev) =>
-            prev.some((a) => a.id === event.activity.id)
-              ? prev
-              : [event.activity, ...prev]
+            prev.some((a) => a.id === event.activity.id) ? prev : [event.activity, ...prev],
           );
         }
         break;
 
       case 'notification:created':
         setNotifications((prev) =>
-          prev.some((n) => n.id === event.notification.id)
-            ? prev
-            : [event.notification, ...prev]
+          prev.some((n) => n.id === event.notification.id) ? prev : [event.notification, ...prev],
         );
         setLiveToast(event.notification);
         break;
@@ -387,11 +371,7 @@ export default function App() {
     setSelectedTaskId(null);
   };
 
-  const handleMoveTask = async (
-    taskId: string,
-    targetStatus: TaskStatus,
-    targetIndex?: number
-  ) => {
+  const handleMoveTask = async (taskId: string, targetStatus: TaskStatus, targetIndex?: number) => {
     const previousTasks = tasks;
     const { nextTasks } = reorderTasksInBoard(tasks, taskId, targetStatus, targetIndex);
     setTasks(nextTasks);
@@ -409,9 +389,7 @@ export default function App() {
     setNotificationsOpen(false);
     setLiveToast(null);
     if (!notif.isRead) {
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
-      );
+      setNotifications((prev) => prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)));
       api.markNotificationRead(notif.id).catch(() => {});
     }
     if (notif.projectId && notif.projectId !== activeProjectId) {
@@ -432,7 +410,9 @@ export default function App() {
       <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center">
         <div className="text-center space-y-2">
           <div className="h-6 w-6 rounded-full border-2 border-[var(--accent-solid)] border-t-transparent animate-spin mx-auto" />
-          <p className="text-xs font-medium text-[var(--text-muted)]">Loading Cadence workspace...</p>
+          <p className="text-xs font-medium text-[var(--text-muted)]">
+            Loading Cadence workspace...
+          </p>
         </div>
       </div>
     );
@@ -515,7 +495,10 @@ export default function App() {
           ) : (
             <div className="flex-1 flex items-center justify-center p-8">
               <div className="max-w-md w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
-                <FolderPlus className="h-8 w-8 text-[var(--accent-text)] mx-auto" aria-hidden="true" />
+                <FolderPlus
+                  className="h-8 w-8 text-[var(--accent-text)] mx-auto"
+                  aria-hidden="true"
+                />
                 <h1 className="mt-4 font-display text-lg font-semibold text-[var(--text-primary)]">
                   Create your first group project
                 </h1>
@@ -562,12 +545,10 @@ export default function App() {
         }}
         onCommentAdded={(comment, nextCount) => {
           setComments((prev) =>
-            prev.some((c) => c.id === comment.id) ? prev : [...prev, comment]
+            prev.some((c) => c.id === comment.id) ? prev : [...prev, comment],
           );
           setTasks((prev) =>
-            prev.map((t) =>
-              t.id === comment.taskId ? { ...t, commentCount: nextCount } : t
-            )
+            prev.map((t) => (t.id === comment.taskId ? { ...t, commentCount: nextCount } : t)),
           );
         }}
       />
@@ -579,7 +560,7 @@ export default function App() {
         onClose={() => setCreateProjectOpen(false)}
         onCreated={(project) => {
           setProjects((prev) =>
-            prev.some((p) => p.id === project.id) ? prev : [...prev, project]
+            prev.some((p) => p.id === project.id) ? prev : [...prev, project],
           );
           setActiveProjectId(project.id);
           setSelectedTaskId(null);

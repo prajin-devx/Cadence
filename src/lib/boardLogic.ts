@@ -37,7 +37,10 @@ export const PRIORITY_LABELS: Record<TaskPriority, string> = {
   urgent: 'Urgent',
 };
 
-export function normalizeTaskPriority(value: unknown, fallback: TaskPriority = 'medium'): TaskPriority {
+export function normalizeTaskPriority(
+  value: unknown,
+  fallback: TaskPriority = 'medium',
+): TaskPriority {
   if (typeof value === 'string') {
     const normalized = value.trim().toLowerCase() as TaskPriority;
     if (VALID_PRIORITIES.includes(normalized)) {
@@ -57,7 +60,7 @@ export function reorderTasksInBoard(
   tasks: Task[],
   taskId: string,
   targetStatus: TaskStatus,
-  targetIndex?: number
+  targetIndex?: number,
 ): { nextTasks: Task[]; patches: TaskPositionPatch[] } {
   const movingTask = tasks.find((t) => t.id === taskId);
   if (!movingTask) {
@@ -73,7 +76,7 @@ export function reorderTasksInBoard(
       status,
       tasks
         .filter((t) => t.status === status && t.id !== taskId)
-        .sort((a, b) => a.position - b.position)
+        .sort((a, b) => a.position - b.position),
     );
   }
 
@@ -151,7 +154,7 @@ export function filterTasks(tasks: Task[], filters: TaskFilterOptions): Task[] {
 export function extractMentionUserIds(
   body: string,
   members: Pick<ProjectMember, 'userId' | 'name'>[],
-  authorId: string
+  authorId: string,
 ): string[] {
   if (!body.includes('@')) return [];
   const lower = body.toLowerCase();
@@ -216,7 +219,7 @@ export function validateProjectInput(name: string, key?: string): string | null 
 export function validateTaskInput(
   title: string,
   status?: string,
-  priority?: string
+  priority?: string,
 ): string | null {
   const trimmed = title.trim();
   if (trimmed.length < 2) {
@@ -251,7 +254,9 @@ export function formatRelativeTime(isoDate: string, nowMs = Date.now()): string 
   });
 }
 
-export function formatDueDate(isoDate: string | null): { label: string; isOverdue: boolean } | null {
+export function formatDueDate(
+  isoDate: string | null,
+): { label: string; isOverdue: boolean } | null {
   if (!isoDate) return null;
   const parsed = Date.parse(isoDate);
   if (Number.isNaN(parsed)) return null;
@@ -271,7 +276,7 @@ export function formatDueDate(isoDate: string | null): { label: string; isOverdu
 
 export function filterActivities(
   activities: ProjectActivity[],
-  filter: ActivityFilter
+  filter: ActivityFilter,
 ): ProjectActivity[] {
   if (filter === 'all') return activities;
   if (filter === 'moves') {
@@ -280,7 +285,5 @@ export function filterActivities(
   if (filter === 'comments') {
     return activities.filter((a) => a.type === 'comment_added');
   }
-  return activities.filter(
-    (a) => a.type === 'task_created' || a.type === 'project_created'
-  );
+  return activities.filter((a) => a.type === 'task_created' || a.type === 'project_created');
 }

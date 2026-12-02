@@ -4,7 +4,7 @@ export const THEME_STORAGE_KEY = 'cadence-theme';
 
 export function resolveInitialTheme(
   storedValue: string | null | undefined,
-  systemPrefersDark: boolean
+  systemPrefersDark: boolean,
 ): ThemeMode {
   if (storedValue === 'dark' || storedValue === 'light') {
     return storedValue;
@@ -40,7 +40,11 @@ export function applyTheme(theme: ThemeMode): void {
     }
     root.classList.toggle('dark', theme === 'dark');
     root.dataset.theme = theme;
-    if (changed && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    if (
+      changed &&
+      typeof window !== 'undefined' &&
+      typeof window.requestAnimationFrame === 'function'
+    ) {
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
           root.classList.remove('theme-switching');

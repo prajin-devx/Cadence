@@ -87,7 +87,7 @@ export function TaskDetailDrawer({
       priority: TaskPriority;
       assigneeId: string | null;
       dueDate: string | null;
-    }>
+    }>,
   ) => {
     setDetailError(null);
     try {

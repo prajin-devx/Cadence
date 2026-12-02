@@ -82,11 +82,7 @@ export function NotificationPopover({
                   !item.isRead ? 'bg-[var(--bg-accent-soft)]' : 'bg-[var(--bg-surface-elevated)]'
                 }`}
               >
-                <Avatar
-                  name={item.actorName || 'Team'}
-                  avatarUrl={item.actorAvatarUrl}
-                  size="sm"
-                />
+                <Avatar name={item.actorName || 'Team'} avatarUrl={item.actorAvatarUrl} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs leading-relaxed text-[var(--text-primary)]">
                     {item.message}

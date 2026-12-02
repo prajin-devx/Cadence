@@ -221,7 +221,10 @@ app.get('/api/projects', requireAuth, (req: AuthedRequest, res) => {
 
 app.post('/api/projects', requireAuth, (req: AuthedRequest, res) => {
   const { name, key, description, memberIds } = req.body ?? {};
-  const err = validateProjectInput(typeof name === 'string' ? name : '', typeof key === 'string' ? key : undefined);
+  const err = validateProjectInput(
+    typeof name === 'string' ? name : '',
+    typeof key === 'string' ? key : undefined,
+  );
   if (err) {
     res.status(400).json({ error: err });
     return;
@@ -381,7 +384,11 @@ app.post('/api/projects/:id/tasks', requireAuth, (req: AuthedRequest, res) => {
   const chosenStatus: TaskStatus = status === undefined ? 'todo' : status;
   const chosenPriority: TaskPriority = priority === undefined ? 'medium' : priority;
 
-  const err = validateTaskInput(typeof title === 'string' ? title : '', chosenStatus, chosenPriority);
+  const err = validateTaskInput(
+    typeof title === 'string' ? title : '',
+    chosenStatus,
+    chosenPriority,
+  );
   if (err) {
     res.status(400).json({ error: err });
     return;
@@ -615,7 +622,8 @@ app.patch('/api/tasks/:id/move', requireAuth, (req: AuthedRequest, res) => {
     return;
   }
 
-  const idx = typeof targetIndex === 'number' && Number.isInteger(targetIndex) ? targetIndex : undefined;
+  const idx =
+    typeof targetIndex === 'number' && Number.isInteger(targetIndex) ? targetIndex : undefined;
   const moved = moveTaskTransactional(existing.id, targetStatus, idx);
   if (!moved) {
     res.status(404).json({ error: 'Task not found.' });
@@ -778,7 +786,8 @@ app.post('/api/tasks/:id/comments', requireAuth, (req: AuthedRequest, res) => {
   }
 
   const watchers = [task.assigneeId, task.creatorId].filter(
-    (uid): uid is string => typeof uid === 'string' && uid.length > 0 && uid !== req.authUser!.id && !notified.has(uid)
+    (uid): uid is string =>
+      typeof uid === 'string' && uid.length > 0 && uid !== req.authUser!.id && !notified.has(uid),
   );
   for (const uid of Array.from(new Set(watchers))) {
     const notif = createNotification({
@@ -850,13 +859,13 @@ async function startServer() {
         maxAge: '365d',
         immutable: true,
         etag: true,
-      })
+      }),
     );
     app.use(
       express.static(distDir, {
         index: false,
         etag: true,
-      })
+      }),
     );
     app.get('*', (_req, res) => {
       res.setHeader('Cache-Control', 'no-cache');
@@ -866,7 +875,9 @@ async function startServer() {
 
   const PORT = Number(process.env.PORT) || 3000;
   server.listen(PORT, '0.0.0.0', () => {
-    console.log(`Cadence server listening on http://0.0.0.0:${PORT} (${process.env.NODE_ENV || 'development'})`);
+    console.log(
+      `Cadence server listening on http://0.0.0.0:${PORT} (${process.env.NODE_ENV || 'development'})`,
+    );
   });
 
   let shuttingDown = false;
