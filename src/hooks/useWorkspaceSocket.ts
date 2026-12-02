@@ -47,7 +47,11 @@ export function useWorkspaceSocket({
       setConnectionState('connecting');
 
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = `${protocol}//${window.location.host}/ws?token=${encodeURIComponent(token)}`;
+      const configuredBase = import.meta.env.VITE_WS_BASE_URL as string | undefined;
+      const wsOrigin = configuredBase
+        ? configuredBase.replace(/^http/, 'ws').replace(/\/+$/, '')
+        : `${protocol}//${window.location.host}`;
+      const url = `${wsOrigin}/ws?token=${encodeURIComponent(token)}`;
       const ws = new WebSocket(url);
       wsRef.current = ws;
 
